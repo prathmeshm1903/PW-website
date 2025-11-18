@@ -1,0 +1,179 @@
+✅ A. Create a Two-Page Portfolio Website
+1️⃣ Create project folder
+Portfolio-Website/
+│
+├── index.html
+├── about.html
+└── style.css
+
+2️⃣ Example code
+
+📌 index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Welcome to My Portfolio</h1>
+    <a href="about.html">About Me</a>
+</body>
+</html>
+
+
+📌 about.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>About Me</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>About Me</h1>
+    <a href="index.html">Home</a>
+</body>
+</html>
+
+
+📌 style.css
+
+body {
+    font-family: Arial;
+    text-align: center;
+}
+
+✅ B. Initialize Git & Push to GitHub
+1️⃣ Go to project folder
+cd Portfolio-Website
+
+2️⃣ Initialize Git
+git init
+
+3️⃣ Add files
+git add .
+
+4️⃣ Commit
+git commit -m "Initial portfolio website"
+
+5️⃣ Create a new GitHub repo
+
+Example: https://github.com/yourusername/portfolio-website
+
+6️⃣ Add remote
+git remote add origin https://github.com/yourusername/portfolio-website.git
+
+7️⃣ Push code
+git push -u origin main
+
+✅ C. Install & Setup Jenkins (if not already done)
+1️⃣ Open Jenkins
+http://localhost:8080
+
+2️⃣ Install plugins
+
+Git plugin
+
+Pipeline plugin
+
+GitHub Integration plugin
+
+✅ D. Create a Jenkins Pipeline Job
+1️⃣ New Item → Pipeline → OK
+2️⃣ Scroll to Pipeline section → select "Pipeline script from SCM"
+3️⃣ Choose:
+
+SCM: Git
+
+Repository URL:
+https://github.com/yourusername/portfolio-website.git
+
+Branch: */main
+
+Script path: Jenkinsfile
+
+✅ E. Create Jenkinsfile in Your GitHub Repo
+
+Create a file named Jenkinsfile in your project:
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone') {
+            steps {
+                echo "Cloning Repository..."
+                git url: 'https://github.com/yourusername/portfolio-website.git', branch: 'main'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo "Building Portfolio Website..."
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo "Deploying Website..."
+                bat '''
+                mkdir C:\\deploy || echo Folder exists
+                xcopy * C:\\deploy /E /Y
+                '''
+            }
+        }
+    }
+}
+
+
+📌 This will copy your portfolio website to
+➡ C:\deploy (you can set IIS or Apache to host this folder)
+
+✅ F. Configure GitHub Webhook (Most IMPORTANT Step)
+1️⃣ Go to your GitHub Repo
+
+Settings → Webhooks → Add Webhook
+
+2️⃣ Payload URL
+
+Use Jenkins GitHub Webhook endpoint:
+
+http://<YOUR-IP>:8080/github-webhook/
+
+
+Example (your IP):
+
+http://172.22.36.83:8080/github-webhook/
+
+3️⃣ Content type
+application/json
+
+4️⃣ Select event
+Just the push event
+
+5️⃣ Save
+
+💡 When you push code → GitHub will send a webhook → Jenkins pipeline will run automatically.
+
+✅ G. Test the Automatic Deployment
+1️⃣ Make a change in index.html
+<h1>Hello Jenkins Automation!</h1>
+
+2️⃣ Push to GitHub
+git add .
+git commit -m "Testing Jenkins automation"
+git push
+
+3️⃣ Jenkins should automatically start the build!
+
+Go to:
+
+http://localhost:8080
+
+
+You will see pipeline stages running:
+✔ Clone
+✔ Build
+✔ Deploy
